@@ -4,6 +4,8 @@ import { complete, progress, save, recordEndless } from './save.ts'
 import { draw, resize, voyage } from './render.ts'
 import { enable, quiet, sound } from './audio.ts'
 import { icon } from './icons.ts'
+import { finishRun, rankOf } from './records.ts'
+import { showRanking } from './ranking.ts'
 
 const el = (q: string) => document.querySelector<HTMLElement>(q)!
 const dlg = document.querySelector('dialog')!
@@ -124,7 +126,10 @@ function onCue(type: Cue) {
       celebration = reduced.matches ? 0.01 : 1.25
       break
     case 'fail':
-      if (round.endless) recordEndless(round)
+      if (round.endless) {
+        recordEndless(round)
+        finishRun(round)
+      }
       openMenu('fail')
       break
   }
@@ -210,7 +215,11 @@ function openMenu(which: string) {
   let title = '',
     body = '',
     canClose = true
-  if (which === 'infinite') {
+  if (which === 'ranking' || which === 'online') {
+    previous = menu || 'infinite'
+    title = '无尽排行榜'
+    body = '<section id="rankings"></section>'
+  } else if (which === 'infinite') {
     title = '无尽模式'
     const record = progress.bestWave
       ? '最高 ' + progress.endlessBest + ' 点 · 最远第 ' + progress.bestWave + ' 波'
@@ -222,7 +231,8 @@ function openMenu(which: string) {
       record +
       '</p>' +
       '<p>起始 5 钩。每抓满 3 块黄金换一张矿图，补 3 钩并刷新两种技能。</p><p class="muted">每过 3 波多补 1 钩，最多 6 钩。<br>分数持续累积，不能撤回，用完钩才结束。</p>' +
-      button('survive', '开始挑战', 'play', 'gold')
+      button('survive', '开始挑战', 'play', 'gold') +
+      button('ranking', '无尽排行榜', 'trophy', 'ranking-link')
   } else if (which === 'map') {
     previous = menu
     title = '航线图'
@@ -274,8 +284,12 @@ function openMenu(which: string) {
   } else if (which === 'fail' && r?.endless) {
     canClose = false
     title = '无尽航程结束'
+    const rank = rankOf(r)
     body =
       `<div class="medal">${icon('infinite')}</div><p class="banner">第 ${r.wave} 波 · ${r.score} 点灯火</p><p>最高 ${progress.endlessBest} 点 · 最远第 ${progress.bestWave} 波</p>` +
+      (rank ? '<p class="rank-note">本局 · 本机第 ' + rank + ' 名</p>' : '') +
+      button('online', '在线榜 · 提交成绩', 'trophy', 'ranking-link') +
+      button('ranking', '查看本机榜', 'trophy', 'ranking-link') +
       button('survive', '再来一局', 'retry', 'gold') +
       button('home', '返回首页', 'home')
   } else if (which === 'fail' && r) {
@@ -313,11 +327,13 @@ function openMenu(which: string) {
       ? '<button class="close" data-act="close" aria-label="关闭">' + icon('close') + '</button>'
       : '')
   setSoundButtons()
+  if (which === 'ranking' || which === 'online') showRanking(el('#rankings'), r, which === 'online')
+  dlg.scrollTop = 0
   if (!dlg.open) dlg.showModal()
   dlg.querySelector<HTMLElement>('.gold, .next, .close')?.focus({ preventScroll: true })
 }
 function back() {
-  if (menu === 'map' && previous) {
+  if (['ranking', 'online', 'map'].includes(menu) && previous) {
     openMenu(previous)
     return
   }
@@ -372,6 +388,8 @@ function handle(action: string) {
       back()
       break
     case 'help':
+    case 'ranking':
+    case 'online':
     case 'infinite':
     case 'map':
       openMenu(action)
@@ -425,6 +443,7 @@ dlg.addEventListener('cancel', (e) => {
   back()
 })
 document.addEventListener('keydown', (e) => {
+  if (e.target instanceof HTMLInputElement) return
   if (e.repeat && ['Space', 'Enter', 'ArrowDown', 'KeyZ', 'KeyQ', 'KeyE', 'Escape'].includes(e.code)) {
     e.preventDefault()
     return
@@ -482,5 +501,6 @@ function frame(now: number) {
   requestAnimationFrame(frame)
 }
 home()
+if (location.hash === '#ranking') openMenu('online')
 resize()
 requestAnimationFrame(frame)

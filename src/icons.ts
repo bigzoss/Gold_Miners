@@ -1,4 +1,5 @@
 const paths: Record<string, string> = {
+  trophy: '<path d="M6 3h12v5q0 7-6 7T6 8zM6 5H2q0 7 6 7m10-7h4q0 7-6 7M12 15v5m-5 1h10"/>',
   infinite: '<path d="M12 12C8 5 2 5 2 12s6 7 10 0 10-7 10 0-6 7-10 0Z"/>',
   pierce: '<path d="M12 2v19m-5-5 5 5 5-5M7 5 2 10l3 6M17 5l5 5-3 6M9 9l3 3 3-3"/>',
   double: '<path stroke-width="2.6" d="m2 9 7 7M2 16l7-7m4-1c0-5 9-5 9 0 0 4-9 6-9 11h9"/>',

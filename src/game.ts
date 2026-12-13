@@ -168,11 +168,21 @@ export class Round {
   get multiplier() {
     return this.skills.double === 'armed' ? 2 : 1
   }
-  static endless() {
+  seed = 0
+  shots: [number, number][] = []
+  private random = Math.random
+  static endless(seed = Math.floor(Math.random() * 0x100000000)) {
     const r = new Round(0, false)
+    r.seed = seed
+    let state = seed
+    // Reproduce the exact same mine maps during score verification.
+    r.random = () => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+      return state / 0x100000000
+    }
     r.wave = 1
     r.remaining = 5
-    r.items = waveItems(1)
+    r.items = waveItems(1, r.random)
     return r
   }
   toggle(skill: Skill) {
@@ -201,6 +211,11 @@ export class Round {
     if (this.phase !== 'aim' || this.remaining <= 0) return false
     const { x, score, remaining, items, misses } = this
     if (!this.endless) this.history.push({ x, score, remaining, items, misses, skills: { ...this.skills } })
+    else if (this.shots.length <= 4096)
+      this.shots.push([
+        this.angle,
+        (this.skills.pierce === 'armed' ? 1 : 0) | (this.skills.double === 'armed' ? 2 : 0),
+      ])
     this.remaining--
     this.phase = 'out'
     this.length = 0
@@ -272,7 +287,7 @@ export class Round {
       this.caught = 0
       this.elapsed = 0
       this.skills = freshSkills()
-      this.items = waveItems(this.wave)
+      this.items = waveItems(this.wave, this.random)
       this.x = 360
       this.angle = 0
       this.phase = 'tide'
