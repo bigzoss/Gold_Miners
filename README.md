@@ -10,6 +10,8 @@
 
 ## 开始游戏
 
+**[在线游玩《黄金矿工：逐光号》](https://bigzoss.github.io/Gold_Miners/)** · [查看部署状态](https://github.com/bigzoss/Gold_Miners/actions/workflows/deploy.yml)
+
 在本地构建后，用 Chrome 或 Edge 打开 `dist/逐光号.html` 即可离线游玩。这个文件包含全部图片、脚本和样式，可以单独复制。开发时请用下方的开发服务器打开项目，仓库根目录的 `index.html` 需要 Vite 处理。
 
 | 操作 | 鼠标或触屏 | 键盘 |
@@ -39,6 +41,10 @@ npm run build
 - `src/main.ts` 处理输入、菜单和游戏时钟。画面、音效、图标、存档分别在 `render.ts`、`audio.ts`、`icons.ts`、`save.ts`。
 - `tests/game.test.mjs` 用下方的路线回放六关，并检查相切、遮挡、撤回、教学保护和存档等情况。
 - 横竖屏海湾、矿洞和守灯猫共五张 WebP 插画由 OpenAI 图像生成工具为本项目生成。矿物、吊爪、航行特效和界面图标由本项目代码绘制，声音通过 Web Audio 合成。使用设备自带的字体。
+
+### GitHub Pages 自动部署
+
+推送到 `main` 后，GitHub Actions 使用 Node.js 24 安装依赖、运行测试并构建。全部通过后才会将 `dist/` 发布到 GitHub Pages。也可以从 Actions 页面选择「Deploy Gold Miners to Pages」，在 `main` 上手动运行工作流。仓库的 Settings → Pages → Source 应保持为 GitHub Actions。
 
 ### 设计稿与当前版本
 
