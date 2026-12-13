@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title summary">
+  <title id="title">第二关 · 回声拱门</title>
+  <desc id="summary">左图从正中出钩会撞岩石，先取左侧碎金。右图矿车随之左移，从新位置向右出钩即可抓到下方的日轮金。</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#205267"/><stop offset=".44" stop-color="#122d44"/><stop offset="1" stop-color="#0c1b30"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".3" y2="1">
+      <stop stop-color="#fff8b2"/><stop offset=".5" stop-color="#ffcd62"/><stop offset="1" stop-color="#ed8738"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#ffc96a" stop-opacity=".44"/><stop offset="1" stop-color="#ffc96a" stop-opacity="0"/>
+    </radialGradient>
+    <g id="star" fill="#97e9dc"><path d="M0 -8Q1 -1 6 0Q1 1 0 8Q-1 1 -6 0Q-1 -1 0 -8"/></g>
+    <g id="cart" stroke="#0e2134" stroke-width="4" stroke-linejoin="round">
+      <circle r="55" cy="-20" fill="url(#light)" stroke="none"/>
+      <path d="M-32 -15L-25 -38Q0 -60 25 -38L32 -15" fill="#ffb355"/>
+      <path d="M-19 -21V-33Q0 -45 19 -33V-21Z" fill="#153448"/>
+      <path d="M-31 -25Q0 -16 31 -25L24 -5H-24Z" fill="#f08a46"/>
+      <circle cx="-18" cy="-6" r="7" fill="#ffda81"/><circle cx="18" cy="-6" r="7" fill="#ffda81"/>
+      <circle cy="-15" r="10" fill="#fff4ad"/><circle r="5" fill="#93ead9" stroke-width="2"/>
+    </g>
+    <g id="small">
+      <circle r="53" fill="url(#light)"/>
+      <path d="M-23 5L-16 -15L3 -23L21 -11L24 9L5 22L-16 16Z" fill="url(#gold)" stroke="#ffd782" stroke-width="2"/>
+      <path d="M-23 5L-5 -7L3 -23L-16 -15Z" fill="#fff7bc"/>
+      <path d="M-5 -7L21 -11L24 9L4 9Z" fill="#f6a23e"/>
+    </g>
+    <g id="mine">
+      <rect x="12" y="12" width="576" height="696" rx="26" fill="url(#sky)"/>
+      <path d="M12 218L48 178L80 203L128 170L153 198L197 186L246 219L324 179L392 221L454 172L516 206L561 162L588 188V272H12Z" fill="#1b4054"/>
+      <path d="M12 244L60 232L112 275L169 254L208 270L264 252L356 262L433 236L491 259L588 228V640H12Z" fill="#11283e"/>
+      <path d="M12 235L64 256L94 344L57 389L103 423L81 503L171 568L159 623L214 663H12Z M588 240L548 314L561 361L493 428L521 470L475 512L482 586L374 665H588Z" fill="#19384b"/>
+      <path d="M12 346L54 398L34 449L72 535L131 565L104 610L227 669H12Z M588 369L544 438L562 495L511 570L539 603L417 665H588Z" fill="#0e2135"/>
+      <g opacity=".66">
+        <use xlink:href="#star" x="105" y="90"/><use xlink:href="#star" x="498" y="106"/>
+        <use xlink:href="#star" x="377" y="232"/><use xlink:href="#star" x="113" y="472"/>
+        <use xlink:href="#star" x="427" y="511"/><use xlink:href="#star" x="192" y="595"/>
+        <path d="M83 144H517" stroke="#84b9bb" stroke-width="4"/>
+        <path d="M105 136V152M495 136V152" stroke="#e4d39c" stroke-width="6"/>
+      </g>
+      <path d="M266 321L292 305L327 313L342 345L324 378L289 387L260 361Z" fill="#546579" stroke="#97a7b2" stroke-width="3"/>
+      <path d="M266 321L299 330L327 313L292 305Z" fill="#98abb0"/>
+      <path d="M299 330L311 361L289 387L324 378L342 345L327 313Z" fill="#37465e"/>
+      <path d="M281 336L297 352L290 361L306 376" fill="none" stroke="#1a3046" stroke-width="5"/>
+      <use xlink:href="#small" x="444" y="324"/>
+      <g transform="translate(300 594)">
+        <circle r="96" fill="url(#light)"/>
+        <path d="M-40 0L-28 -29L0 -40L29 -28L40 0L28 29L0 40L-29 28Z" fill="url(#gold)" stroke="#ffe39a" stroke-width="3"/>
+        <circle r="26" fill="#c96e33" stroke="#fff2a3" stroke-width="3"/>
+        <path d="M0 -23L6 -6L22 0L6 6L0 23L-6 6L-22 0L-6 -6Z" fill="#fff5b6"/>
+      </g>
+      <g fill="#ffe1a1" font-size="22" font-weight="bold">
+        <text x="444" y="381">B · 60</text><text x="300" y="675">C · 200</text>
+      </g>
+    </g>
+  </defs>
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+    <rect width="1200" height="720" rx="32" fill="#081623"/>
+    <use xlink:href="#mine"/><use xlink:href="#mine" x="600"/>
+    <g font-size="29" font-weight="bold" fill="#fff4da">
+      <text x="300" y="66">第一钩　先拿左边的碎金</text>
+      <text x="900" y="66">第二钩　从左边绕过岩石</text>
+    </g>
+    <path d="M300 144V297" stroke="#ff9480" stroke-dasharray="8 9" stroke-width="4"/>
+    <path d="M290 281L310 301M310 281L290 301" stroke="#ff9480" stroke-width="5" stroke-linecap="round"/>
+    <path d="M300 144L156 324M756 144L900 594" stroke="#82f2da" stroke-width="5" fill="none"/>
+    <path d="M228 217L228 234L245 230M820 386L837 397L844 378" stroke="#82f2da" stroke-width="5" stroke-linejoin="round" fill="none"/>
+    <use xlink:href="#small" x="156" y="324"/>
+    <use xlink:href="#cart" x="300" y="144"/><use xlink:href="#cart" x="756" y="144"/>
+    <path d="M900 134H800M813 124L800 134L813 144" fill="none" stroke="#ffdb85" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="756" cy="324" r="24" stroke="#ffde93" stroke-dasharray="5 7" fill="none" stroke-width="2" opacity=".65"/>
+    <g font-size="22" font-weight="bold">
+      <text x="156" y="381" fill="#ffe1a1">A · 60</text>
+      <text x="386" y="274" fill="#ffb9a8">会撞岩石</text>
+      <text x="982" y="127" fill="#ffe1a1">矿车左移</text>
+      <text x="711" y="381" fill="#ffe1a1">已收取</text>
+    </g>
+  </g>
+</svg>
