@@ -1,4 +1,7 @@
 const paths: Record<string, string> = {
+  infinite: '<path d="M12 12C8 5 2 5 2 12s6 7 10 0 10-7 10 0-6 7-10 0Z"/>',
+  pierce: '<path d="M12 2v19m-5-5 5 5 5-5M7 5 2 10l3 6M17 5l5 5-3 6M9 9l3 3 3-3"/>',
+  double: '<path stroke-width="2.6" d="m2 9 7 7M2 16l7-7m4-1c0-5 9-5 9 0 0 4-9 6-9 11h9"/>',
   play: '<path fill="currentColor" d="M6 4.4q0-2 2-1L21 11q1.5 1 0 2L8 20.6q-2 1-2-1Z"/>',
   map: '<path d="m2 5 6-2.5 8 3L22 3v16l-6 2.5-8-3L2 21z M8 2.5v16m8-13v16"/>',
   sound: '<path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/>',

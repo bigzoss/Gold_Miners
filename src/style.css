@@ -595,6 +595,129 @@ dialog p {
     padding-block: 18px;
   }
 }
+.modes {
+  display: flex;
+  gap: 12px;
+}
+.modes .nav {
+  padding: 0 20px;
+  width: auto;
+  font-size: clamp(16px, 2dvh, 20px);
+  letter-spacing: 0;
+  gap: 0.4em;
+}
+.modes .infinite {
+  background: linear-gradient(#236385, #12385c);
+  border-color: #90f2ee;
+}
+.infinite svg {
+  color: #85ffed;
+}
+.skills {
+  display: contents;
+}
+.skill {
+  flex-direction: column;
+  background: linear-gradient(#244968, #091d3b);
+  color: #9cfff7;
+  border: 1px solid currentColor;
+  gap: 2px;
+  font-size: 13px;
+  padding: 4px;
+  border-radius: 18px;
+  height: 58px;
+  box-shadow:
+    0 4px 0 #02122c99,
+    inset 0 2px 5px #bbecff47;
+}
+.skill svg {
+  width: 23px;
+  height: 23px;
+}
+.skill[data-act='double'] {
+  color: #ffdc81;
+  background: linear-gradient(#724327, #321e35);
+}
+.skill[data-state='armed'] {
+  color: #062645;
+  background: linear-gradient(#e6ffff, #64ebdf);
+  box-shadow: 0 0 17px #54eee793;
+}
+.skill[data-act='double'][data-state='armed'] {
+  color: #64341a;
+  background: linear-gradient(#fff7b7, #ffbf4c);
+  box-shadow: 0 0 17px #ffe090ac;
+}
+.skill[data-state='spent'] {
+  filter: grayscale(1);
+}
+#waveStatus {
+  font-weight: 700;
+  color: #fff4d4;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px #000;
+}
+.actions [hidden] {
+  display: none;
+}
+@media (min-height: 541px), (orientation: portrait) {
+  .deck {
+    width: min(94vw, 510px);
+  }
+  .actions {
+    grid-template-columns: 1.35fr 1fr 1fr 2.65fr;
+    gap: 10px;
+  }
+  .actions .nav {
+    font-size: 16px;
+    gap: 4px;
+  }
+  #cast {
+    font-size: 20px;
+  }
+}
+@media (max-width: 480px) {
+  .modes {
+    gap: 8px;
+  }
+  .modes .nav {
+    padding: 0 14px;
+    font-size: 15px;
+  }
+  .actions {
+    gap: 7px;
+  }
+  .actions .nav {
+    flex-direction: column;
+    border-radius: 18px;
+    height: 58px;
+    font-size: 13px;
+  }
+  #cast {
+    font-size: 18px;
+    gap: 6px;
+  }
+  #waveStatus {
+    font-size: 13px;
+    white-space: normal;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .modes .nav {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .skills {
+    position: fixed;
+    left: 3vw;
+    bottom: var(--bottom);
+    display: flex;
+    gap: 8px;
+  }
+  .skill {
+    width: clamp(48px, 8vw, 72px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

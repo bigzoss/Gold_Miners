@@ -8,11 +8,15 @@ const fresh = () => ({
   sound: true,
   slow: false,
   taught: false,
+  endlessBest: 0,
+  bestWave: 0,
 })
 export function load() {
   const data = fresh()
   try {
     const value = JSON.parse(localStorage.getItem(key) ?? '{}')
+    for (const k of ['endlessBest', 'bestWave'] as const)
+      if (Number.isSafeInteger(value[k]) && value[k] > 0) data[k] = value[k]
     if (Number.isInteger(value.completed) && value.completed >= 0 && value.completed <= levels.length)
       data.completed = value.completed
     if (Number.isInteger(value.stars)) data.stars = value.stars & ((1 << data.completed) - 1)
@@ -36,8 +40,15 @@ export function save() {
   }
 }
 export function complete(r: Round) {
+  if (r.endless) return
   progress.completed = Math.max(progress.completed, r.index + 1)
   if (r.goldStar) progress.stars |= 1 << r.index
   if (!r.usedUndo) progress.best[r.index] = Math.min(progress.best[r.index] || Infinity, r.used)
+  save()
+}
+export function recordEndless(r: Round) {
+  if (!r.endless || (progress.endlessBest >= r.score && progress.bestWave >= r.wave)) return
+  progress.endlessBest = Math.max(progress.endlessBest, r.score)
+  progress.bestWave = Math.max(progress.bestWave, r.wave)
   save()
 }

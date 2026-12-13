@@ -20,7 +20,10 @@
           <button class="gold" id="begin" data-act="start">
             <b data-icon="play"></b><span>去点灯</span>
           </button>
-          <button class="nav" data-act="map"><b data-icon="map"></b>航线图</button>
+          <div class="modes">
+            <button class="nav infinite" data-act="infinite"><b data-icon="infinite"></b>无尽模式</button>
+            <button class="nav" data-act="map"><b data-icon="map"></b>航线图</button>
+          </div>
         </div>
         <div class="tools">
           <button data-act="help" class="round" aria-label="玩法说明" title="玩法说明">
@@ -51,6 +54,15 @@
             <button data-act="undo" id="undo" class="nav" title="撤回 (Z)">
               <b data-icon="undo"></b>撤回
             </button>
+            <div id="waveStatus" hidden></div>
+            <div class="skills">
+              <button data-act="pierce" class="skill" title="穿岩 (Q) · 下一钩穿过灰岩">
+                <b data-icon="pierce"></b><span>穿岩</span>
+              </button>
+              <button data-act="double" class="skill" title="双倍 (E) · 下一钩灯火翻倍">
+                <b data-icon="double"></b><span>双倍</span>
+              </button>
+            </div>
             <button data-act="cast" id="cast" class="gold" title="出钩 (空格)">
               <b data-icon="hook"></b><span>出钩</span>
             </button>

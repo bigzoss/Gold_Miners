@@ -26,6 +26,17 @@ function tone(hz: number, duration: number, delay = 0, end = hz) {
 }
 export function sound(cue: Cue | 'start', index = 0) {
   switch (cue) {
+    case 'pierce':
+      tone(330, 0.36, 0, 1320)
+      tone(660, 0.38, 0.08, 1760)
+      break
+    case 'double':
+      tone(880, 0.28)
+      tone(1320, 0.32, 0.11)
+      break
+    case 'tide':
+      ;[392, 523, 659, 784].forEach((note, i) => tone(note, 0.5, i * 0.1))
+      break
     case 'start':
       tone(659, 0.25)
       tone(988, 0.38, 0.09)

@@ -127,7 +127,7 @@ function labelPosition(o: Ore, items: Ore[]) {
     }) ?? positions[0]
   )
 }
-function mineral(o: Ore, t: number, lit: boolean, items: Ore[] = []) {
+function mineral(o: Ore, t: number, lit: boolean, items: Ore[] = [], multiplier = 1) {
   c.save()
   c.translate(o.x, o.y)
   const r = minerals[o.kind].radius
@@ -148,6 +148,13 @@ function mineral(o: Ore, t: number, lit: boolean, items: Ore[] = []) {
     if (lit) {
       circle(0, 0, r + 13, '#55ffda22', '#7dfade', 4)
       circle(0, 0, r + 21, '', '#8bfdeb85', 2)
+      if (multiplier === 2) {
+        halo(0, 0, r * 2.4, '#ffd558af')
+        for (let j = 0; j < 6; j++) {
+          const a = t * 1.7 + (j * tau) / 6
+          glint(Math.cos(a) * (r + 16), Math.sin(a) * (r + 16), 12, '#fff099')
+        }
+      }
     }
     if (o.kind === 'M') {
       gem(2, -10, 0.92, 0.05)
@@ -182,7 +189,7 @@ function mineral(o: Ore, t: number, lit: boolean, items: Ore[] = []) {
       c.textBaseline = 'middle'
       c.strokeStyle = '#061731'
       c.lineWidth = 8
-      const str = '+' + minerals[o.kind].value
+      const str = '+' + minerals[o.kind].value * multiplier
       c.strokeText(str, xx, yy)
       c.fillStyle = '#fff4a4'
       c.fillText(str, xx, yy)
@@ -258,18 +265,54 @@ export function draw(r: Round | null, t: number, celebrate: number) {
     )
     c.setLineDash([])
   }
-  for (const o of r.items) if (!(grab && item === o) && !(aim && item === o)) mineral(o, t, false)
-  if (aim && item) mineral(item, t, true, r.items)
+  const piercing = r.skills.pierce === 'armed',
+    doubled = r.multiplier === 2
+  for (const o of r.items)
+    if (!(grab && item === o) && !(aim && item === o)) {
+      if (piercing && o.kind === 'R') c.globalAlpha = 0.34
+      mineral(o, t, false)
+      c.globalAlpha = 1
+    }
+  if (piercing) {
+    c.save()
+    c.setLineDash([22, 12])
+    c.lineDashOffset = -t * 115
+    line(r.x, 0, r.x + dx * length, dy * length, '#70edff', 5)
+    c.restore()
+  }
+  if (aim && item) mineral(item, t, true, r.items, r.multiplier)
   if (grab) {
     const f = Math.max(0, r.length / length)
     mineral({ ...item, x: r.x + (item.x - r.x) * f, y: item.y * f }, t, false)
   }
   if (r.phase !== 'win') {
+    if (piercing || doubled) {
+      const color = piercing ? '#65eeff' : '#ffdb55'
+      halo(x, y, 74, color + 'aa')
+      circle(x, y, 40 + Math.sin(t * 6) * 4, '', color, 3)
+      if (doubled)
+        for (let i = 0; i < 3; i++) {
+          const a = t * 3 + (i * tau) / 3
+          glint(x + Math.cos(a) * 45, y + Math.sin(a) * 45, 13, '#ffed89')
+        }
+    }
     line(r.x, 0, x, y, '#42251b', 8)
     line(r.x, 0, x, y, '#ffe098', 4)
     claw(x, y, r.angle, !!grab)
   }
   rail(r.x, mark, t)
+  if (r.phase === 'tide') {
+    c.fillStyle = '#061c3ad9'
+    c.beginPath()
+    c.roundRect(153, 330, 414, 134, 36)
+    c.fill()
+    c.fillStyle = '#ffe3a3'
+    c.textAlign = 'center'
+    c.font = 'bold 39px system-ui'
+    c.fillText('第 ' + r.wave + ' 波  ·  +' + r.bonus + ' 钩', 360, 410)
+    glint(190, 395, 16)
+    glint(530, 395, 16)
+  }
   c.restore()
   if (r.phase === 'win' && celebrate > 0) {
     const f = 1 - celebrate

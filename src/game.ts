@@ -53,12 +53,13 @@ export const levels = [
 ]
 
 // Down is zero. Angles to the right are positive.
-export function trace(cart: number, angle: number, items: Ore[]) {
+export function trace(cart: number, angle: number, items: Ore[], pierce = false) {
   const dx = Math.sin(angle * rad),
     dy = Math.cos(angle * rad)
   let length = Math.min(800 / dy, dx < 0 ? -cart / dx : dx > 0 ? (720 - cart) / dx : Infinity)
   let item: Ore | undefined
   for (const o of items) {
+    if (pierce && o.kind === 'R') continue
     const x = o.x - cart,
       y = o.y
     const p = x * dx + y * dy
@@ -90,9 +91,51 @@ export function hasTarget(x: number, items: Ore[]) {
   return edges.some((a, i) => reachable(a) || (i > 0 && reachable((a + edges[i - 1]) / 2)))
 }
 
-type Phase = 'aim' | 'out' | 'back' | 'slide' | 'win' | 'fail'
-type Snapshot = { x: number; score: number; remaining: number; items: Ore[]; misses: number }
-export type Cue = Kind | 'empty' | 'cast' | 'slide' | 'win' | 'fail' | 'undo' | 'free'
+// One object per cell. Even with maximum jitter, expanded hit circles stay apart.
+export function waveItems(wave: number, random = Math.random): Ore[] {
+  const rocks = Math.min(3, 1 + Math.floor((wave - 1) / 3))
+  const bag: (Kind | null)[] = [
+    'L',
+    'L',
+    'S',
+    'S',
+    'M',
+    ...Array<Kind>(rocks).fill('R'),
+    ...Array(3 - rocks).fill(null),
+  ]
+  const items: Ore[] = []
+  for (let n = 0; n < 9; n++) {
+    const center = n === 1
+    const kind = center ? 'M' : bag.splice(Math.floor(random() * bag.length), 1)[0]
+    if (!kind) continue
+    const jitter = () => Math.round(60 * random() - 30)
+    items.push({
+      id: String.fromCharCode(65 + n),
+      kind,
+      x: 120 + 240 * (n % 3) + (center ? 0 : jitter()),
+      y: 215 + 230 * Math.floor(n / 3) + jitter(),
+    })
+  }
+  return items
+}
+
+export type Skill = 'pierce' | 'double'
+type Skills = Record<Skill, 'ready' | 'armed' | 'spent'>
+const freshSkills = (): Skills => ({ pierce: 'ready', double: 'ready' })
+type Phase = 'aim' | 'out' | 'back' | 'slide' | 'tide' | 'win' | 'fail'
+type Snapshot = { x: number; score: number; remaining: number; items: Ore[]; misses: number; skills: Skills }
+export type Cue =
+  | Kind
+  | Skill
+  | 'empty'
+  | 'cast'
+  | 'slide'
+  | 'win'
+  | 'fail'
+  | 'undo'
+  | 'free'
+  | 'shift'
+  | 'tide'
 
 export class Round {
   index: number
@@ -114,6 +157,29 @@ export class Round {
   slideFrom = 0
   slideTo = 0
   duration = 0
+  skills = freshSkills()
+  wave = 0
+  caught = 0
+  lastGain = 0
+  bonus = 0
+  get endless() {
+    return this.wave > 0
+  }
+  get multiplier() {
+    return this.skills.double === 'armed' ? 2 : 1
+  }
+  static endless() {
+    const r = new Round(0, false)
+    r.wave = 1
+    r.remaining = 5
+    r.items = waveItems(1)
+    return r
+  }
+  toggle(skill: Skill) {
+    if (this.phase !== 'aim' || this.skills[skill] === 'spent') return
+    this.skills[skill] = this.skills[skill] === 'armed' ? 'ready' : 'armed'
+    if (this.skills[skill] === 'armed') this.cue(skill)
+  }
   cue: (type: Cue) => void = () => {}
   constructor(index: number, teaching = index === 0) {
     this.index = index
@@ -123,7 +189,7 @@ export class Round {
     this.teaching = teaching
   }
   get ray() {
-    return trace(this.x, this.angle, this.items)
+    return trace(this.x, this.angle, this.items, this.skills.pierce === 'armed')
   }
   get used() {
     return this.level.limit - this.remaining
@@ -132,9 +198,9 @@ export class Round {
     return this.phase === 'win' && !this.usedUndo && !this.slipped && this.used <= this.level.star
   }
   fire() {
-    if (this.phase !== 'aim') return false
+    if (this.phase !== 'aim' || this.remaining <= 0) return false
     const { x, score, remaining, items, misses } = this
-    this.history.push({ x, score, remaining, items, misses })
+    if (!this.endless) this.history.push({ x, score, remaining, items, misses, skills: { ...this.skills } })
     this.remaining--
     this.phase = 'out'
     this.length = 0
@@ -155,18 +221,32 @@ export class Round {
     this.direction = -1
     this.elapsed = 0
     this.length = 0
-    const possible = this.items
-      .map((o) => minerals[o.kind].value)
-      .sort((a, b) => b - a)
-      .slice(0, this.remaining)
-      .reduce((sum, v) => sum + v, this.score)
-    if (possible < this.level.goal || !hasTarget(this.x, this.items)) {
+    if (this.remaining === 0) {
       this.phase = 'fail'
       this.cue('fail')
-    } else this.phase = 'aim'
+      return
+    }
+    this.phase = 'aim'
+    if (!hasTarget(this.x, this.items)) {
+      // If a rock blocks the last gold, try a nearby stop without charging a hook.
+      for (let delta = 20; delta <= 540; delta += 20) {
+        for (const x of [stopAt(this.x - delta), stopAt(this.x + delta)]) {
+          if (hasTarget(x, this.items)) {
+            this.slide(x)
+            this.cue('shift')
+            return
+          }
+        }
+      }
+    }
   }
   private collect(item?: Ore) {
     this.length = 0
+    const multiplier = this.multiplier
+    const refund = this.teaching && !item
+    for (const skill of ['pierce', 'double'] as const) {
+      if (this.skills[skill] === 'armed') this.skills[skill] = refund ? 'ready' : 'spent'
+    }
     if (!item || item.kind === 'R') {
       this.slipped = true
       this.misses++
@@ -181,15 +261,34 @@ export class Round {
     this.teaching = false
     this.misses = 0
     this.items = this.items.filter((o) => o.id !== item.id)
-    this.score += minerals[item.kind].value
+    this.lastGain = minerals[item.kind].value * multiplier
+    this.score += this.lastGain
     this.cue(item.kind)
-    if (this.score >= this.level.goal) {
+    if (this.endless && ++this.caught === 3) {
+      // Replenish before checking for failure, including a catch with the last hook.
+      this.bonus = Math.min(6 - this.remaining, this.wave % 3 === 0 ? 4 : 3)
+      this.remaining += this.bonus
+      this.wave++
+      this.caught = 0
+      this.elapsed = 0
+      this.skills = freshSkills()
+      this.items = waveItems(this.wave)
+      this.x = 360
+      this.angle = 0
+      this.phase = 'tide'
+      this.cue('tide')
+      return
+    }
+    if (!this.endless && this.score >= this.level.goal) {
       this.phase = 'win'
       this.cue('win')
       return
     }
+    this.slide(stopAt(item.x))
+  }
+  private slide(x: number) {
     this.slideFrom = this.x
-    this.slideTo = stopAt(item.x)
+    this.slideTo = x
     this.duration = Math.min(0.48, 0.16 + Math.abs(this.slideTo - this.x) / 1200)
     if (this.slideTo === this.x) return this.ready()
     this.elapsed = 0
@@ -198,7 +297,7 @@ export class Round {
   }
   tick(dt: number, slow = false, reduce = false) {
     if (this.phase === 'aim') {
-      this.angle += dt * this.direction * (slow ? 20 : 36)
+      this.angle += dt * this.direction * (slow ? 20 : 36 + Math.min(16, Math.max(0, this.wave - 1) * 2))
       while (Math.abs(this.angle) > 55) {
         this.angle = Math.sign(this.angle) * 110 - this.angle
         this.direction *= -1
@@ -214,6 +313,9 @@ export class Round {
       const { item } = this.ray
       this.length -= dt * minerals[item?.kind ?? 'R'].speed
       if (this.length <= 0) this.collect(item)
+    } else if (this.phase === 'tide') {
+      this.elapsed += dt
+      if (this.elapsed >= 0.8) this.ready()
     } else if (this.phase === 'slide') {
       this.elapsed += dt
       const f = reduce ? 1 : Math.min(1, this.elapsed / this.duration)
